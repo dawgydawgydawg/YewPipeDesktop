@@ -6,7 +6,7 @@ import shutil
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
 
-from .extractor import UA, backend
+from .extractor import JS_RUNTIMES, UA, backend
 
 _ids = itertools.count(1)
 
@@ -55,7 +55,8 @@ class _Runner(QRunnable):
         os.makedirs(job.out_dir, exist_ok=True)
         opts = {"quiet": True, "no_warnings": True, "noplaylist": True, "progress_hooks": [hook],
                 "outtmpl": os.path.join(job.out_dir, "%(title).150B [%(id)s].%(ext)s"),
-                "http_headers": {"User-Agent": UA}, "restrictfilenames": False}
+                "http_headers": {"User-Agent": UA}, "restrictfilenames": False,
+                "js_runtimes": JS_RUNTIMES}
         if backend.proxy:
             opts["proxy"] = backend.proxy
         if job.mode == "audio":

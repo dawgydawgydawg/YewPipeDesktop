@@ -15,6 +15,8 @@ from datetime import datetime, timezone
 from .util import channel_id_from_url, channel_url, classify_url
 
 UA = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+# YouTube needs a JavaScript runtime; yt-dlp alone only looks for deno, so name every one it supports
+JS_RUNTIMES = {"deno": {}, "node": {}, "quickjs": {}, "bun": {}}
 
 
 @dataclass
@@ -161,6 +163,7 @@ class Backend:
         import yt_dlp
         opts = {"quiet": True, "no_warnings": True, "skip_download": True, "socket_timeout": 20,
                 "extract_flat": "in_playlist", "noplaylist": True, "http_headers": {"User-Agent": UA},
+                "js_runtimes": JS_RUNTIMES,
                 # without this yt-dlp leaves list entries undated ("2 days ago" -> approximate timestamp)
                 "extractor_args": {"youtubetab": {"approximate_date": ["1"]}}}
         if self.proxy:
