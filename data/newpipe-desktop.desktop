@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NewPipe Desktop
+Comment=Lightweight, privacy-friendly YouTube client
+Exec=newpipe-desktop %u
+Icon=newpipe-desktop
+Terminal=false
+Categories=AudioVideo;Video;Player;Network;
+Keywords=youtube;video;stream;newpipe;
+StartupWMClass=newpipe-desktop
