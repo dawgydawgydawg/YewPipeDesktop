@@ -210,11 +210,11 @@ modules:
       - install -Dm644 data/${FLATPAK_ID}.svg -t ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/
       - install -Dm644 data/${FLATPAK_ID}.metainfo.xml -t ${FLATPAK_DEST}/share/metainfo/
     sources:
-      # For Flathub replace with:
-      #   - type: git
-      #     url: https://github.com/dawgydawgydawg/YewPipeDesktop.git
-      #     tag: v0.1.0
-      #     commit: <the tag's commit>
+      # For Flathub replace with the release tarball (flatpak-builder cannot fetch a "git" source from
+      # this repository, which uses SHA-256 object names):
+      #   - type: archive
+      #     url: https://github.com/dawgydawgydawg/YewPipeDesktop/archive/refs/tags/v0.1.0.tar.gz
+      #     sha256: 5ccfe5e26c240839c802c5c5c78478140873a806909a3a8306fea5bde690da8a
       - type: dir
         path: ../..
         skip:
