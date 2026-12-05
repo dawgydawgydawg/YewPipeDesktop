@@ -1,0 +1,225 @@
+# Flatpak recipe. Local build and install for the current user:
+#   flatpak run org.flatpak.Builder --user --install --force-clean --install-deps-from=flathub \
+#       build-flatpak packaging/flatpak/io.github.dawgydawgydawg.YewPipeDesktop.yaml
+# For Flathub the last module's "dir" source is replaced by the release tag (see the comment there).
+id: io.github.dawgydawgydawg.YewPipeDesktop
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+base: io.qt.PySide.BaseApp
+base-version: '6.11'
+command: yewpipe-desktop
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --share=network
+  - --socket=pulseaudio
+  # finished downloads go to Downloads/YewPipe
+  - --filesystem=xdg-download
+  # libmpv needs a C number format
+  - --env=LC_NUMERIC=C
+
+build-options:
+  env:
+    # the PySide base app brings a web engine and numpy, neither is used here
+    BASEAPP_REMOVE_WEBENGINE: '1'
+    BASEAPP_DISABLE_NUMPY: '1'
+
+cleanup-commands:
+  - /app/cleanup-BaseApp.sh
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/doc
+  - /share/man
+  - '*.la'
+  - '*.a'
+
+modules:
+  # ---- playback: libmpv (library only) and what it needs beyond the runtime
+  - name: libass
+    config-opts:
+      - --disable-static
+      - --enable-asm
+      - --enable-harfbuzz
+      - --enable-fontconfig
+    sources:
+      - type: git
+        url: https://github.com/libass/libass.git
+        tag: 0.17.5
+        commit: 4a05d8127f525943ebf45fdc6497c9e665947f0d
+        x-checker-data:
+          type: github
+          repo: libass/libass
+
+  - name: libplacebo
+    buildsystem: meson
+    config-opts:
+      - -Dvulkan=enabled
+      - -Dshaderc=enabled
+      - -Ddemos=false
+      - -Dtests=false
+    sources:
+      - type: git
+        url: https://code.videolan.org/videolan/libplacebo.git
+        tag: v7.387.0
+        commit: 275f7dea27924cdd34ab2e6c20e448b6bc4fab65
+        x-checker-data:
+          type: json
+          url: https://code.videolan.org/api/v4/projects/videolan%2Flibplacebo/repository/tags
+          tag-query: .[0].name
+          version-query: $tag | sub("^v";"")
+          timestamp-query: .[0].commit.created_at
+
+  - name: mpv
+    buildsystem: meson
+    config-opts:
+      - -Dlibmpv=true
+      - -Dcplayer=false
+      - -Dbuild-date=false
+      - -Dmanpage-build=disabled
+      - -Dlua=disabled
+      - -Djavascript=disabled
+      # the app draws mpv's picture inside its own Qt window, so mpv needs OpenGL but no window code of its own
+      - -Dgl=enabled
+      - -Dplain-gl=enabled
+      - -Dx11=disabled
+      - -Dwayland=disabled
+      - -Dpulse=enabled
+      - -Dpipewire=enabled
+    cleanup:
+      - /share/bash-completion
+      - /share/zsh
+      - /share/fish
+    sources:
+      - type: git
+        url: https://github.com/mpv-player/mpv.git
+        tag: v0.42.0
+        commit: b0841e8c4d156b8403dc1876c4cbd9011eb583f3
+        x-checker-data:
+          type: github
+          repo: mpv-player/mpv
+          tag-pattern: ^v(.+)$
+
+  # ---- YouTube needs a JavaScript runtime for yt-dlp; same pinned Deno builds as io.mpv.Mpv on Flathub
+  - name: deno
+    buildsystem: simple
+    build-commands:
+      - unzip deno.zip
+      - install -Dm755 deno /app/bin/deno
+    sources:
+      - type: file
+        only-arches:
+          - x86_64
+        url: https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-unknown-linux-gnu.zip
+        sha256: e890975bc2549807bbcc0b584ffafda72cc7c93349dd99c80483dd784f6c4609
+        dest-filename: deno.zip
+        x-checker-data:
+          type: github
+          repo: denoland/deno
+          tag-pattern: ^v(.+)$
+          asset-name: deno-x86_64-unknown-linux-gnu.zip
+      - type: file
+        only-arches:
+          - aarch64
+        url: https://github.com/denoland/deno/releases/download/v2.9.8/deno-aarch64-unknown-linux-gnu.zip
+        sha256: d49596c20b9788cf8f5d8ddf644103d4bde56ed239753f0bdb92ba9361d51905
+        dest-filename: deno.zip
+        x-checker-data:
+          type: github
+          repo: denoland/deno
+          tag-pattern: ^v(.+)$
+          asset-name: deno-aarch64-unknown-linux-gnu.zip
+
+  # ---- Python packages (PySide6 itself comes from the base app)
+  - name: python-dependencies
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --exists-action=i --no-index --no-deps --find-links="file://${PWD}"
+        --prefix=${FLATPAK_DEST} yt-dlp yt-dlp-ejs mpv requests urllib3 certifi idna charset-normalizer
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/30/1e/f4bf64ca733135e609696c6df77a6c22c6d4909b6e293e4563ae51ea335c/yt_dlp-2026.11.23-py3-none-any.whl
+        sha256: e9188e0c559905f7ee05acc1ba0b6fb3f310e7565bf6dea5f62b5300e0775e35
+        x-checker-data:
+          is-important: true
+          type: pypi
+          name: yt-dlp
+          packagetype: bdist_wheel
+      - type: file
+        url: https://files.pythonhosted.org/packages/e3/bd/520769863744b669440a924271a6159ddd82ad5ae26b4ac4d4b69e9f8d44/yt_dlp_ejs-0.8.0-py3-none-any.whl
+        sha256: 79300e5fca7f937a1eeede11f0456862c1b41107ce1d726871e0207424f4bdb4
+        x-checker-data:
+          is-important: true
+          type: pypi
+          name: yt-dlp-ejs
+          packagetype: bdist_wheel
+      - type: file
+        url: https://files.pythonhosted.org/packages/f4/cf/0d5f52753366ecf2c3d763e331dcda54b0f20a1a8e52b175feb9c625399d/mpv-1.0.8-py3-none-any.whl
+        sha256: dcf77f612e3f5ce49bd89393f37d286de7ac290db6b0800f1fdcfe0aeb5ba9b8
+        x-checker-data:
+          type: pypi
+          name: mpv
+          packagetype: bdist_wheel
+      - type: file
+        url: https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl
+        sha256: 2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0
+        x-checker-data:
+          type: pypi
+          name: requests
+          packagetype: bdist_wheel
+      - type: file
+        url: https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl
+        sha256: 0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3
+        x-checker-data:
+          type: pypi
+          name: urllib3
+          packagetype: bdist_wheel
+      - type: file
+        url: https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl
+        sha256: 7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f
+        x-checker-data:
+          type: pypi
+          name: certifi
+          packagetype: bdist_wheel
+      - type: file
+        url: https://files.pythonhosted.org/packages/1a/b2/3b613e8a32f9de30d202ae40031f4946248eb716797a3ecb4fc9d9610ef5/idna-3.21-py3-none-any.whl
+        sha256: 387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7
+        x-checker-data:
+          type: pypi
+          name: idna
+          packagetype: bdist_wheel
+      - type: file
+        url: https://files.pythonhosted.org/packages/d2/0d/07ab8eb9b7015274353eac2add4067bde1ab1b51912bbae505392905eedd/charset_normalizer-3.5.3-py3-none-any.whl
+        sha256: 96e268b0cbda016ac519513294fcd17032264085b600abaac58b93049477e132
+        x-checker-data:
+          type: pypi
+          name: charset-normalizer
+          packagetype: bdist_wheel
+
+  # ---- the app
+  - name: yewpipe-desktop
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --no-index --no-deps --no-build-isolation --prefix=${FLATPAK_DEST} .
+      - install -Dm644 data/${FLATPAK_ID}.desktop -t ${FLATPAK_DEST}/share/applications/
+      - install -Dm644 data/${FLATPAK_ID}.svg -t ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/
+      - install -Dm644 data/${FLATPAK_ID}.metainfo.xml -t ${FLATPAK_DEST}/share/metainfo/
+    sources:
+      # For Flathub replace with:
+      #   - type: git
+      #     url: https://github.com/dawgydawgydawg/YewPipeDesktop.git
+      #     tag: v0.1.0
+      #     commit: <the tag's commit>
+      - type: dir
+        path: ../..
+        skip:
+          - .venv
+          - .git
+          - dist
+          - build-flatpak
+          - .flatpak-builder

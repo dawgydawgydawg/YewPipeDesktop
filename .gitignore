@@ -4,3 +4,5 @@ build/
 .venv/
 dist/
 .pytest_cache/
+build-flatpak/
+.flatpak-builder/
