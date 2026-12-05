@@ -8,14 +8,15 @@ root="$(mktemp -d)/$pkg"
 trap 'rm -rf "$(dirname "$root")"' EXIT
 
 install -d "$root/DEBIAN" "$root/opt/$pkg/app" "$root/usr/bin" "$root/usr/share/applications" \
-           "$root/usr/share/icons/hicolor/scalable/apps" "$root/usr/share/doc/$pkg"
+           "$root/usr/share/icons/hicolor/scalable/apps" "$root/usr/share/doc/$pkg" "$root/usr/share/metainfo"
 
 # --- application files
 cp -r "$here/yewpipe_desktop" "$root/opt/$pkg/app/"
 find "$root/opt/$pkg/app" -name __pycache__ -prune -exec rm -rf {} +
 cp "$here/requirements.txt" "$root/opt/$pkg/"
-cp "$here/data/yewpipe-desktop.desktop" "$root/usr/share/applications/"
-cp "$here/data/yewpipe-desktop.svg" "$root/usr/share/icons/hicolor/scalable/apps/"
+cp "$here/data/io.github.dawgydawgydawg.YewPipeDesktop.desktop" "$root/usr/share/applications/"
+cp "$here/data/io.github.dawgydawgydawg.YewPipeDesktop.svg" "$root/usr/share/icons/hicolor/scalable/apps/"
+cp "$here/data/io.github.dawgydawgydawg.YewPipeDesktop.metainfo.xml" "$root/usr/share/metainfo/"
 cp "$here/README.md" "$root/usr/share/doc/$pkg/"
 cat > "$root/usr/share/doc/$pkg/copyright" <<'C'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
@@ -83,9 +84,9 @@ Priority: optional
 Architecture: all
 Installed-Size: $size
 Maintainer: YewPipe Desktop Packagers <noreply@example.invalid>
-Depends: python3 (>= 3.10), python3-venv, libmpv2 | libmpv1, libegl1, libgl1, libxkbcommon0, libxkbcommon-x11-0, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xinerama0, libxcb-xkb1, libfontconfig1, libdbus-1-3
+Depends: python3 (>= 3.10), python3-venv, libmpv2 | libmpv1, libegl1, libgl1, libx11-6, libx11-xcb1, libxcb1, libxcb-cursor0, libxcb-glx0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-randr0, libxcb-render0, libxcb-render-util0, libxcb-shape0, libxcb-shm0, libxcb-sync1, libxcb-util1, libxcb-xfixes0, libxcb-xinerama0, libxcb-xkb1, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libwayland-cursor0, libwayland-egl1, libfontconfig1, libfreetype6, libdbus-1-3, libglib2.0-0t64 | libglib2.0-0, libpulse0
 Recommends: ffmpeg, mpv, nodejs | deno
-Homepage: https://github.com/dawgydawgydawg/yewpipe-desktop
+Homepage: https://github.com/dawgydawgydawg/YewPipeDesktop
 Description: Privacy-friendly YouTube client, inspired by NewPipe
  Lightweight desktop YouTube client: search, trending, channels, playlists, local
  subscriptions and feed, history, play queue, audio-only and popup playback,
