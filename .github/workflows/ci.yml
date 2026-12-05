@@ -8,7 +8,7 @@ jobs:
   unit-tests:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -21,7 +21,7 @@ jobs:
     # builds the .deb and the .rpm in clean containers, installs each and starts the app with fake data
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: ./packaging/container-test.sh deb rpm
       - uses: actions/upload-artifact@v4
         with:
