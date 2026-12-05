@@ -31,18 +31,49 @@ NewPipeExtractor). It is a clean-room reimplementation – no NewPipe source cod
 Other sites supported by yt-dlp (PeerTube, SoundCloud, …) work when you paste a link, but only YouTube has
 browsing pages. SponsorBlock, comments, related videos and login-based features are **not** implemented.
 
-## Install from the .deb (Debian, Ubuntu, Mint, Pop!_OS …)
+## Install
+
+Packages are attached to each [release](https://github.com/dawgydawgydawg/YewPipeDesktop/releases).
+
+**Debian, Ubuntu, Mint, Pop!_OS …**
 
 ```bash
 sudo apt install ./yewpipe-desktop_0.1.0_all.deb
 ```
 
-Installation downloads the Python dependencies (about 200 MB) into a private virtualenv at
-`/opt/yewpipe-desktop/venv`, so an internet connection is required. It installs the system libraries it needs
-(including libmpv). Then start **YewPipe Desktop** from the app menu or run `yewpipe-desktop`.
+**Fedora, openSUSE**
+
+```bash
+sudo dnf install ./yewpipe-desktop-0.1.0-1.noarch.rpm          # openSUSE: sudo zypper install --allow-unsigned-rpm ...
+```
+
+Both packages download the Python dependencies (about 200 MB) into a private virtualenv at
+`/opt/yewpipe-desktop/venv` while they install, so an internet connection is required. They pull in the system
+libraries they need (including libmpv). Then start **YewPipe Desktop** from the app menu or run `yewpipe-desktop`.
 Keep the extractor current when YouTube changes: `sudo yewpipe-desktop-update`.
-Uninstall: `sudo apt remove yewpipe-desktop` (your data in `~/.local/share/yewpipe-desktop` is kept).
-Rebuild the package yourself: `./packaging/build-deb.sh` (output in `dist/`).
+Uninstall: `sudo apt remove yewpipe-desktop` or `sudo dnf remove yewpipe-desktop` (your data in
+`~/.local/share/yewpipe-desktop` is kept).
+
+**Flatpak** (any distribution; not on Flathub yet, so build it yourself)
+
+```bash
+flatpak install flathub org.flatpak.Builder
+flatpak run org.flatpak.Builder --user --install --force-clean --install-deps-from=flathub \
+    build-flatpak packaging/flatpak/io.github.dawgydawgydawg.YewPipeDesktop.yaml
+flatpak run io.github.dawgydawgydawg.YewPipeDesktop
+```
+
+The Flatpak carries libmpv, yt-dlp and a JavaScript runtime inside it; yt-dlp is updated with new Flatpak builds.
+
+### Building the packages
+
+```bash
+./packaging/build-deb.sh          # needs dpkg-deb   -> dist/yewpipe-desktop_<version>_all.deb
+./packaging/build-rpm.sh          # needs rpmbuild   -> dist/yewpipe-desktop-<version>-1.noarch.rpm
+./packaging/container-test.sh     # needs podman: builds both in clean containers, installs and starts each
+```
+
+Pushing a tag such as `v0.1.0` makes GitHub build, test and publish both packages as a release.
 
 ## Run from source
 

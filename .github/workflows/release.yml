@@ -1,0 +1,25 @@
+name: Release
+# Pushing a tag like v0.1.0 builds and tests the packages, then publishes them as a GitHub release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tag must match the version in the code
+        run: |
+          version="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' yewpipe_desktop/__init__.py)"
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME, code says $version"; exit 1; }
+      - run: ./packaging/container-test.sh deb rpm
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && sha256sum *.deb *.rpm > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" *.deb *.rpm SHA256SUMS --title "YewPipe Desktop ${GITHUB_REF_NAME#v}" --generate-notes
