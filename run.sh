@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts NewPipe Desktop. On first run it creates a private virtualenv (.venv) and installs the
+# Starts YewPipe Desktop. On first run it creates a private virtualenv (.venv) and installs the
 # Python dependencies into it, so nothing is installed system-wide.
 set -e
 cd "$(dirname "$0")"
@@ -9,4 +9,4 @@ if [ ! -x .venv/bin/python ]; then
     .venv/bin/pip install --upgrade pip >/dev/null
     .venv/bin/pip install -r requirements.txt
 fi
-exec .venv/bin/python -m newpipe_desktop "$@"
+exec .venv/bin/python -m yewpipe_desktop "$@"

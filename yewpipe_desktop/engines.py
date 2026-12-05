@@ -270,7 +270,7 @@ class MpvEngine(Engine):
         import mpv
         locale.setlocale(locale.LC_NUMERIC, "C")   # libmpv requirement
         extra = {}
-        if os.environ.get("NEWPIPE_MPV_LOG"):   # debugging aid
+        if os.environ.get("YEWPIPE_MPV_LOG"):   # debugging aid
             extra = {"log_handler": lambda lvl, pfx, msg: print(f"[mpv:{pfx}] {msg}", end=""), "loglevel": "v"}
         self.mpv = m = mpv.MPV(vo="libmpv", **extra, hwdec="auto-safe", keep_open="yes", idle="yes", osc="no",
                                input_default_bindings=False, input_vo_keyboard=False, ytdl="no",

@@ -1,9 +1,9 @@
 #!/bin/sh
-# Builds dist/newpipe-desktop_<version>_all.deb  (needs only dpkg-deb)
+# Builds dist/yewpipe-desktop_<version>_all.deb  (needs only dpkg-deb)
 set -e
 here="$(cd "$(dirname "$0")/.." && pwd)"
-version="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$here/newpipe_desktop/__init__.py")"
-pkg=newpipe-desktop
+version="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$here/yewpipe_desktop/__init__.py")"
+pkg=yewpipe-desktop
 root="$(mktemp -d)/$pkg"
 trap 'rm -rf "$(dirname "$root")"' EXIT
 
@@ -11,18 +11,18 @@ install -d "$root/DEBIAN" "$root/opt/$pkg/app" "$root/usr/bin" "$root/usr/share/
            "$root/usr/share/icons/hicolor/scalable/apps" "$root/usr/share/doc/$pkg"
 
 # --- application files
-cp -r "$here/newpipe_desktop" "$root/opt/$pkg/app/"
+cp -r "$here/yewpipe_desktop" "$root/opt/$pkg/app/"
 find "$root/opt/$pkg/app" -name __pycache__ -prune -exec rm -rf {} +
 cp "$here/requirements.txt" "$root/opt/$pkg/"
-cp "$here/data/newpipe-desktop.desktop" "$root/usr/share/applications/"
-cp "$here/data/newpipe-desktop.svg" "$root/usr/share/icons/hicolor/scalable/apps/"
+cp "$here/data/yewpipe-desktop.desktop" "$root/usr/share/applications/"
+cp "$here/data/yewpipe-desktop.svg" "$root/usr/share/icons/hicolor/scalable/apps/"
 cp "$here/README.md" "$root/usr/share/doc/$pkg/"
 cat > "$root/usr/share/doc/$pkg/copyright" <<'C'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: newpipe-desktop
+Upstream-Name: yewpipe-desktop
 
 Files: *
-Copyright: NewPipe Desktop contributors
+Copyright: YewPipe Desktop contributors
 License: GPL-3.0+
  This program is free software: you can redistribute it and/or modify it under the terms of the
  GNU General Public License as published by the Free Software Foundation, either version 3 of the
@@ -33,14 +33,14 @@ C
 # --- launchers
 cat > "$root/usr/bin/$pkg" <<'L'
 #!/bin/sh
-export PYTHONPATH=/opt/newpipe-desktop/app${PYTHONPATH:+:$PYTHONPATH}
-exec /opt/newpipe-desktop/venv/bin/python -m newpipe_desktop "$@"
+export PYTHONPATH=/opt/yewpipe-desktop/app${PYTHONPATH:+:$PYTHONPATH}
+exec /opt/yewpipe-desktop/venv/bin/python -m yewpipe_desktop "$@"
 L
 cat > "$root/usr/bin/$pkg-update" <<'L'
 #!/bin/sh
-# YouTube changes often; keep the extractor current.  Usage: sudo newpipe-desktop-update
+# YouTube changes often; keep the extractor current.  Usage: sudo yewpipe-desktop-update
 [ "$(id -u)" = 0 ] || { echo "Run as root:  sudo $0"; exit 1; }
-exec /opt/newpipe-desktop/venv/bin/pip install --disable-pip-version-check --upgrade yt-dlp
+exec /opt/yewpipe-desktop/venv/bin/pip install --disable-pip-version-check --upgrade yt-dlp
 L
 chmod 755 "$root/usr/bin/$pkg" "$root/usr/bin/$pkg-update"
 
@@ -49,14 +49,14 @@ cat > "$root/DEBIAN/postinst" <<'P'
 #!/bin/sh
 set -e
 if [ "$1" = configure ]; then
-    app=/opt/newpipe-desktop
-    echo "newpipe-desktop: installing Python dependencies (PySide6, yt-dlp, python-mpv) - this downloads ~200 MB..."
+    app=/opt/yewpipe-desktop
+    echo "yewpipe-desktop: installing Python dependencies (PySide6, yt-dlp, python-mpv) - this downloads ~200 MB..."
     rm -rf "$app/venv"
     python3 -m venv "$app/venv"
     if ! "$app/venv/bin/pip" install --disable-pip-version-check --no-input --no-cache-dir -r "$app/requirements.txt"; then
         rm -rf "$app/venv"
-        echo "newpipe-desktop: could not download the Python dependencies from PyPI (offline or blocked?)." >&2
-        echo "Fix the connection, then run:  sudo dpkg-reconfigure newpipe-desktop" >&2
+        echo "yewpipe-desktop: could not download the Python dependencies from PyPI (offline or blocked?)." >&2
+        echo "Fix the connection, then run:  sudo dpkg-reconfigure yewpipe-desktop" >&2
         exit 1
     fi
     "$app/venv/bin/python" -m compileall -q "$app/app" >/dev/null 2>&1 || true
@@ -68,8 +68,8 @@ P
 cat > "$root/DEBIAN/prerm" <<'P'
 #!/bin/sh
 set -e
-case "$1" in remove|purge|upgrade|deconfigure) rm -rf /opt/newpipe-desktop/venv ;; esac
-find /opt/newpipe-desktop -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
+case "$1" in remove|purge|upgrade|deconfigure) rm -rf /opt/yewpipe-desktop/venv ;; esac
+find /opt/yewpipe-desktop -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
 exit 0
 P
 chmod 755 "$root/DEBIAN/postinst" "$root/DEBIAN/prerm"
@@ -82,10 +82,10 @@ Section: video
 Priority: optional
 Architecture: all
 Installed-Size: $size
-Maintainer: NewPipe Desktop Packagers <noreply@example.invalid>
+Maintainer: YewPipe Desktop Packagers <noreply@example.invalid>
 Depends: python3 (>= 3.10), python3-venv, libmpv2 | libmpv1, libegl1, libgl1, libxkbcommon0, libxkbcommon-x11-0, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xinerama0, libxcb-xkb1, libfontconfig1, libdbus-1-3
 Recommends: ffmpeg, mpv, nodejs | deno
-Homepage: https://github.com/TeamNewPipe/NewPipe
+Homepage: https://github.com/dawgydawgydawg/yewpipe-desktop
 Description: Privacy-friendly YouTube client, inspired by NewPipe
  Lightweight desktop YouTube client: search, trending, channels, playlists, local
  subscriptions and feed, history, play queue, audio-only and popup playback,
@@ -93,8 +93,8 @@ Description: Privacy-friendly YouTube client, inspired by NewPipe
  Uses yt-dlp for extraction and libmpv for playback.
  .
  The Python dependencies are installed into a private virtualenv in
- /opt/newpipe-desktop/venv when the package is configured (internet required).
- Run "sudo newpipe-desktop-update" to update yt-dlp when YouTube changes.
+ /opt/yewpipe-desktop/venv when the package is configured (internet required).
+ Run "sudo yewpipe-desktop-update" to update yt-dlp when YouTube changes.
 C
 
 mkdir -p "$here/dist"

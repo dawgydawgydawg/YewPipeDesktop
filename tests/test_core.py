@@ -5,10 +5,10 @@ import sys
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from newpipe_desktop import importexport
-from newpipe_desktop.db import DB
-from newpipe_desktop.extractor import Item, entry_to_item, parse_feed
-from newpipe_desktop.util import channel_id_from_url, classify_url, fmt_count, fmt_duration
+from yewpipe_desktop import importexport
+from yewpipe_desktop.db import DB
+from yewpipe_desktop.extractor import Item, entry_to_item, parse_feed
+from yewpipe_desktop.util import channel_id_from_url, classify_url, fmt_count, fmt_duration
 
 CID = "UC" + "x" * 22
 
@@ -94,7 +94,7 @@ def test_import_export_roundtrip():
 
 
 def test_list_entries_get_dates():
-    from newpipe_desktop.extractor import Backend
+    from yewpipe_desktop.extractor import Backend
     opts = Backend()._ydl().params
     assert opts["extractor_args"]["youtubetab"]["approximate_date"]       # makes yt-dlp emit timestamps
     it = entry_to_item({"id": "abc", "title": "T", "url": "https://www.youtube.com/watch?v=abc",
@@ -103,7 +103,7 @@ def test_list_entries_get_dates():
 
 
 def _proxy(items):
-    from newpipe_desktop.models import ItemModel, ItemProxy
+    from yewpipe_desktop.models import ItemModel, ItemProxy
     m, p = ItemModel(), ItemProxy()
     m.set_items(items)
     p.setSourceModel(m)
@@ -146,3 +146,20 @@ def test_filter_and_sort_results():
     assert _titles(p) == []
     p.set_filter("")
     assert p.rowCount() == 4
+
+
+def test_migrate_legacy(tmp_path, monkeypatch):
+    from yewpipe_desktop import settings
+    data, conf = tmp_path / "data", tmp_path / "config"
+    (data / "newpipe-desktop").mkdir(parents=True)
+    (data / "newpipe-desktop" / "newpipe.db").write_text("db")
+    (conf / "newpipe-desktop").mkdir(parents=True)
+    (conf / "newpipe-desktop" / "newpipe-desktop.conf").write_text("[General]")
+    monkeypatch.setenv("XDG_DATA_HOME", str(data))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(conf))
+    settings.migrate_legacy()
+    assert (data / "yewpipe-desktop" / "yewpipe.db").read_text() == "db"
+    assert (conf / "yewpipe-desktop" / "yewpipe-desktop.conf").exists()
+    assert not (data / "newpipe-desktop").exists()
+    settings.migrate_legacy()           # second run changes nothing
+    assert (data / "yewpipe-desktop" / "yewpipe.db").read_text() == "db"

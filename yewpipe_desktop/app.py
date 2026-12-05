@@ -32,11 +32,13 @@ def app_icon() -> QIcon:
     pm.fill(Qt.GlobalColor.transparent)
     p = QPainter(pm)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    p.setBrush(QColor("#cd201f"))
+    p.setBrush(QColor("#2f6f4f"))          # same drawing as data/yewpipe-desktop.svg
     p.setPen(Qt.PenStyle.NoPen)
     p.drawRoundedRect(8, 8, 112, 112, 28, 28)
     p.setBrush(QColor("white"))
-    p.drawPolygon(QPolygon([QPoint(48, 36), QPoint(48, 92), QPoint(96, 64)]))
+    p.drawPolygon(QPolygon([QPoint(46, 38), QPoint(46, 94), QPoint(94, 66)]))
+    p.setBrush(QColor("#d8392b"))
+    p.drawEllipse(QPoint(92, 34), 10, 10)
     p.end()
     return QIcon(pm)
 
@@ -100,7 +102,7 @@ class MainWindow(QMainWindow):
     def __init__(self, settings: Settings, db: DB, app: QApplication):
         super().__init__()
         self.s, self.db, self.qapp = settings, db, app
-        self.setWindowTitle("NewPipe Desktop")
+        self.setWindowTitle("YewPipe Desktop")
         self.setWindowIcon(app_icon())
         self.resize(1180, 760)
         self.thumbs = Thumbs()
@@ -216,8 +218,8 @@ class MainWindow(QMainWindow):
         m.addAction("Quit", self.close)
         h = self.menuBar().addMenu("&Help")
         h.addAction("About", lambda: QMessageBox.about(
-            self, "About NewPipe Desktop",
-            f"<b>NewPipe Desktop {__version__}</b><br>An unofficial, privacy-friendly desktop take on "
+            self, "About YewPipe Desktop",
+            f"<b>YewPipe Desktop {__version__}</b><br>An unofficial, privacy-friendly desktop take on "
             "<a href='https://newpipe.net'>NewPipe</a>. Uses yt-dlp; no account, no API keys, "
             "no tracking. All data stays on this computer."))
 

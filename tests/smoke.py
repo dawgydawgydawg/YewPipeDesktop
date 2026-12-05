@@ -10,10 +10,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from PySide6.QtGui import QSurfaceFormat
 from PySide6.QtWidgets import QApplication
 
-from newpipe_desktop import extractor, tasks
-from newpipe_desktop.app import MainWindow, apply_theme
-from newpipe_desktop.db import DB
-from newpipe_desktop.settings import Settings
+from yewpipe_desktop import extractor, tasks
+from yewpipe_desktop.app import MainWindow, apply_theme
+from yewpipe_desktop.db import DB
+from yewpipe_desktop.settings import Settings
 
 out = sys.argv[1] if len(sys.argv) > 1 else "/tmp"
 os.makedirs(out, exist_ok=True)
@@ -24,7 +24,7 @@ QSurfaceFormat.setDefaultFormat(fmt)
 app = QApplication([])
 tasks.init()
 extractor.use_mock()
-s = Settings("newpipe-test")
+s = Settings("yewpipe-test")
 s.set("engine", os.environ.get("SMOKE_ENGINE", "auto"))
 s.set("theme", sys.argv[2] if len(sys.argv) > 2 else "dark")
 db = DB()

@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=NewPipe Desktop
+Name=YewPipe Desktop
 Comment=Lightweight, privacy-friendly YouTube client
-Exec=newpipe-desktop %u
-Icon=newpipe-desktop
+Exec=yewpipe-desktop %u
+Icon=yewpipe-desktop
 Terminal=false
 Categories=AudioVideo;Video;Player;Network;
 Keywords=youtube;video;stream;newpipe;
-StartupWMClass=newpipe-desktop
+StartupWMClass=yewpipe-desktop

@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "newpipe-desktop"
+name = "yewpipe-desktop"
 version = "0.1.0"
 description = "Privacy-friendly YouTube client for the Linux desktop, inspired by NewPipe"
 requires-python = ">=3.10"
@@ -14,7 +14,7 @@ dependencies = ["PySide6-Essentials>=6.6", "PySide6-Addons>=6.6", "yt-dlp[defaul
 test = ["pytest"]
 
 [project.scripts]
-newpipe-desktop = "newpipe_desktop.__main__:main"
+yewpipe-desktop = "yewpipe_desktop.__main__:main"
 
 [tool.setuptools]
-packages = ["newpipe_desktop"]
+packages = ["yewpipe_desktop"]

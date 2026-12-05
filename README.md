@@ -1,15 +1,16 @@
-# NewPipe Desktop
+# YewPipe Desktop
 
-An unofficial **Linux desktop take on [NewPipe](https://github.com/TeamNewPipe/NewPipe)**: a lightweight,
-privacy-friendly YouTube client. No Google account, no API key, no ads, no tracking – everything
-(subscriptions, history, playlists) is stored locally in SQLite under `~/.local/share/newpipe-desktop/`.
+A **YouTube front end for the Linux desktop, modelled on [NewPipe](https://github.com/TeamNewPipe/NewPipe)**: a
+lightweight, privacy-friendly YouTube client. It is an independent project, not affiliated with or endorsed by
+TeamNewPipe, YouTube or Google. No Google account, no API key, no ads, no tracking – everything
+(subscriptions, history, playlists) is stored locally in SQLite under `~/.local/share/yewpipe-desktop/`.
 
 Built with Python, Qt 6 (PySide6) and [yt-dlp](https://github.com/yt-dlp/yt-dlp) (the Python counterpart of
 NewPipeExtractor). It is a clean-room reimplementation – no NewPipe source code is used.
 
 ## Features (mapped to NewPipe)
 
-| NewPipe                         | NewPipe Desktop                                                        |
+| NewPipe                         | YewPipe Desktop                                                        |
 |---------------------------------|------------------------------------------------------------------------|
 | Trending kiosk                  | Trending page (falls back to a search if YouTube hides the kiosk)      |
 | Search + suggestions + filters  | Search with live suggestions, All/Videos/Channels/Playlists, load more |
@@ -33,14 +34,14 @@ browsing pages. SponsorBlock, comments, related videos and login-based features 
 ## Install from the .deb (Debian, Ubuntu, Mint, Pop!_OS …)
 
 ```bash
-sudo apt install ./newpipe-desktop_0.1.0_all.deb
+sudo apt install ./yewpipe-desktop_0.1.0_all.deb
 ```
 
 Installation downloads the Python dependencies (about 200 MB) into a private virtualenv at
-`/opt/newpipe-desktop/venv`, so an internet connection is required. It installs the system libraries it needs
-(including libmpv). Then start **NewPipe Desktop** from the app menu or run `newpipe-desktop`.
-Keep the extractor current when YouTube changes: `sudo newpipe-desktop-update`.
-Uninstall: `sudo apt remove newpipe-desktop` (your data in `~/.local/share/newpipe-desktop` is kept).
+`/opt/yewpipe-desktop/venv`, so an internet connection is required. It installs the system libraries it needs
+(including libmpv). Then start **YewPipe Desktop** from the app menu or run `yewpipe-desktop`.
+Keep the extractor current when YouTube changes: `sudo yewpipe-desktop-update`.
+Uninstall: `sudo apt remove yewpipe-desktop` (your data in `~/.local/share/yewpipe-desktop` is kept).
 Rebuild the package yourself: `./packaging/build-deb.sh` (output in `dist/`).
 
 ## Run from source
@@ -54,7 +55,7 @@ Rebuild the package yourself: `./packaging/build-deb.sh` (output in `dist/`).
 ### Video playback engines
 
 YouTube serves HD video and audio as *separate* streams, which Qt's built-in player cannot combine, so by itself
-it often plays **audio only**. NewPipe Desktop therefore plays through **libmpv** (embedded in the window):
+it often plays **audio only**. YewPipe Desktop therefore plays through **libmpv** (embedded in the window):
 
 ```bash
 sudo apt install libmpv2 ffmpeg      # Debian/Ubuntu   (Fedora: mpv-libs ffmpeg · Arch: mpv ffmpeg)
@@ -74,7 +75,7 @@ Other optional tools: **ffmpeg** (merging downloads, mp3/opus extraction).
 
 YouTube currently requires a JavaScript runtime for yt-dlp (`yt-dlp[default]` + `deno` or `node`); see the
 [yt-dlp EJS wiki](https://github.com/yt-dlp/yt-dlp/wiki/EJS). If loading videos stops working, update yt-dlp:
-`pip install -U yt-dlp`. Set `NEWPIPE_MPV_LOG=1` to print libmpv's log when debugging playback.
+`pip install -U yt-dlp`. Set `YEWPIPE_MPV_LOG=1` to print libmpv's log when debugging playback.
 
 ## Keyboard shortcuts
 
