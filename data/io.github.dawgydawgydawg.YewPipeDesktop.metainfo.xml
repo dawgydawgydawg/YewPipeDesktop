@@ -27,9 +27,9 @@
     </p>
   </description>
   <launchable type="desktop-id">io.github.dawgydawgydawg.YewPipeDesktop.desktop</launchable>
-  <url type="homepage">https://github.com/dawgydawgydawg/yewpipe-desktop</url>
-  <url type="bugtracker">https://github.com/dawgydawgydawg/yewpipe-desktop/issues</url>
-  <url type="vcs-browser">https://github.com/dawgydawgydawg/yewpipe-desktop</url>
+  <url type="homepage">https://github.com/dawgydawgydawg/YewPipeDesktop</url>
+  <url type="bugtracker">https://github.com/dawgydawgydawg/YewPipeDesktop/issues</url>
+  <url type="vcs-browser">https://github.com/dawgydawgydawg/YewPipeDesktop</url>
   <categories>
     <category>AudioVideo</category>
     <category>Video</category>
@@ -42,15 +42,15 @@
   <screenshots>
     <screenshot type="default">
       <caption>Search results with filter and sort</caption>
-      <image>https://raw.githubusercontent.com/dawgydawgydawg/yewpipe-desktop/v0.1.0/data/screenshots/search.png</image>
+      <image>https://raw.githubusercontent.com/dawgydawgydawg/YewPipeDesktop/v0.1.0/data/screenshots/search.png</image>
     </screenshot>
     <screenshot>
       <caption>Trending videos</caption>
-      <image>https://raw.githubusercontent.com/dawgydawgydawg/yewpipe-desktop/v0.1.0/data/screenshots/trending.png</image>
+      <image>https://raw.githubusercontent.com/dawgydawgydawg/YewPipeDesktop/v0.1.0/data/screenshots/trending.png</image>
     </screenshot>
     <screenshot>
       <caption>Subscriptions kept on your computer</caption>
-      <image>https://raw.githubusercontent.com/dawgydawgydawg/yewpipe-desktop/v0.1.0/data/screenshots/subs.png</image>
+      <image>https://raw.githubusercontent.com/dawgydawgydawg/YewPipeDesktop/v0.1.0/data/screenshots/subs.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1">
