@@ -13,7 +13,7 @@ prep='mkdir /work && cd /src && tar c --exclude=.venv --exclude=dist --exclude=.
 check='yewpipe-desktop --version
 /opt/yewpipe-desktop/venv/bin/python -c "import mpv; print(\"libmpv loads\")"
 # the test run below has no screen, so check separately that the X11 and Wayland parts of Qt find their libraries
-qt=$(dirname $(find /opt/yewpipe-desktop/venv -name libQt6Multimedia.so.6))/..
+qt=$(/opt/yewpipe-desktop/venv/bin/python -c "import os, PySide6; print(os.path.dirname(PySide6.__file__))")/Qt
 ldd $qt/plugins/platforms/libqxcb.so $qt/plugins/platforms/libqwayland*.so $qt/lib/libQt6Multimedia.so.6 >/tmp/ldd.log
 if grep "not found" /tmp/ldd.log; then
     echo "system libraries missing"; exit 1

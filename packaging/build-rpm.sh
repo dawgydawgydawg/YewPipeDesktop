@@ -140,8 +140,7 @@ cp -a %{stage}/. %{buildroot}/
 
 %preun
 if [ "$1" = 0 ]; then          # real removal, not an upgrade
-    rm -rf /opt/yewpipe-desktop/venv
-    find /opt/yewpipe-desktop -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || :
+    rm -rf /opt/yewpipe-desktop/venv /opt/yewpipe-desktop/app/yewpipe_desktop/__pycache__
 fi
 
 %files
