@@ -7,7 +7,7 @@ import sys
 from PySide6.QtGui import QSurfaceFormat
 from PySide6.QtWidgets import QApplication
 
-from . import APP_ID, __version__, extractor, tasks
+from . import APP_ID, DESKTOP_ID, __version__, extractor, tasks
 from .app import MainWindow, app_icon, apply_theme
 from .db import DB
 from .settings import Settings, data_dir, migrate_legacy
@@ -26,7 +26,7 @@ def main(argv=None):
     QSurfaceFormat.setDefaultFormat(fmt)
     app = QApplication([sys.argv[0]] + qt_args)
     app.setApplicationName("YewPipe Desktop")
-    app.setDesktopFileName(APP_ID)
+    app.setDesktopFileName(DESKTOP_ID)
     app.setProperty("_system_style", app.style().objectName())
     app.setWindowIcon(app_icon())
     tasks.init()

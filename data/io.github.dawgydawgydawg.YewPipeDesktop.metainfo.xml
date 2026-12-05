@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.dawgydawgydawg.YewPipeDesktop</id>
+  <name>YewPipe Desktop</name>
+  <summary>Watch YouTube without an account</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.dawgydawgydawg">
+    <name>dawgydawgydawg</name>
+  </developer>
+  <description>
+    <p>
+      YewPipe Desktop is a lightweight YouTube front end for the Linux desktop, modelled on the Android app
+      NewPipe. It needs no Google account and no API key, and it shows no ads. Subscriptions, history and
+      playlists are stored only on your computer.
+    </p>
+    <ul>
+      <li>Search with suggestions and filters, trending, channels and playlists</li>
+      <li>Local subscriptions with a feed, and import or export in the NewPipe file format</li>
+      <li>Watch history with resume, local playlists and a play queue</li>
+      <li>Audio-only playback that continues while you browse, and a floating popup player</li>
+      <li>Playback speed and quality choice, video and audio downloads</li>
+      <li>Optional network proxy, for example Tor</li>
+    </ul>
+    <p>
+      This is an independent project. It is not affiliated with or endorsed by TeamNewPipe, YouTube or Google.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.dawgydawgydawg.YewPipeDesktop.desktop</launchable>
+  <url type="homepage">https://github.com/dawgydawgydawg/yewpipe-desktop</url>
+  <url type="bugtracker">https://github.com/dawgydawgydawg/yewpipe-desktop/issues</url>
+  <url type="vcs-browser">https://github.com/dawgydawgydawg/yewpipe-desktop</url>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>Player</category>
+  </categories>
+  <branding>
+    <color type="primary" scheme_preference="light">#8fd3b0</color>
+    <color type="primary" scheme_preference="dark">#1f4a35</color>
+  </branding>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Search results with filter and sort</caption>
+      <image>https://raw.githubusercontent.com/dawgydawgydawg/yewpipe-desktop/v0.1.0/data/screenshots/search.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Trending videos</caption>
+      <image>https://raw.githubusercontent.com/dawgydawgydawg/yewpipe-desktop/v0.1.0/data/screenshots/trending.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Subscriptions kept on your computer</caption>
+      <image>https://raw.githubusercontent.com/dawgydawgydawg/yewpipe-desktop/v0.1.0/data/screenshots/subs.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-info">mild</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="0.1.0" date="2026-12-05">
+      <description>
+        <p>First public release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

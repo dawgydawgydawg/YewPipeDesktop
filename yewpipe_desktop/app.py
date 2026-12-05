@@ -32,7 +32,7 @@ def app_icon() -> QIcon:
     pm.fill(Qt.GlobalColor.transparent)
     p = QPainter(pm)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    p.setBrush(QColor("#2f6f4f"))          # same drawing as data/yewpipe-desktop.svg
+    p.setBrush(QColor("#2f6f4f"))          # same drawing as data/io.github.dawgydawgydawg.YewPipeDesktop.svg
     p.setPen(Qt.PenStyle.NoPen)
     p.drawRoundedRect(8, 8, 112, 112, 28, 28)
     p.setBrush(QColor("white"))
