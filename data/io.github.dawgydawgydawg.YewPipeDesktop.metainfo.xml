@@ -57,6 +57,12 @@
     <content_attribute id="social-info">mild</content_attribute>
   </content_rating>
   <releases>
+    <release version="0.1.1" date="2026-12-05">
+      <description>
+        <p>Fullscreen shows only the video. Moving the mouse brings up translucent controls over it,
+        which hide again, with the cursor, after a moment without movement.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-05">
       <description>
         <p>First public release.</p>

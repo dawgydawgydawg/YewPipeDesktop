@@ -21,6 +21,7 @@ NewPipeExtractor). It is a clean-room reimplementation – no NewPipe source cod
 | Local playlists                 | Create / rename / delete, play all                                     |
 | Watch history, resume position  | Yes, with resume and per-item removal                                  |
 | Play queue                      | Yes (queue panel, next/prev, autoplay)                                 |
+| Fullscreen player               | Video fills the screen; moving the mouse shows translucent controls that hide again after 2.5 s (libmpv engines) |
 | Background (audio-only) player  | ♪ button + mini-bar that keeps playing while you browse                |
 | Popup player                    | ⧉ always-on-top floating window (Qt engine only)                       |
 | Playback speed, quality picker  | Yes                                                                    |
@@ -38,13 +39,13 @@ Packages are attached to each [release](https://github.com/dawgydawgydawg/YewPip
 **Debian, Ubuntu, Mint, Pop!_OS …**
 
 ```bash
-sudo apt install ./yewpipe-desktop_0.1.0_all.deb
+sudo apt install ./yewpipe-desktop_0.1.1_all.deb
 ```
 
 **Fedora, openSUSE**
 
 ```bash
-sudo dnf install ./yewpipe-desktop-0.1.0-1.noarch.rpm          # openSUSE: sudo zypper install --allow-unsigned-rpm ...
+sudo dnf install ./yewpipe-desktop-0.1.1-1.noarch.rpm          # openSUSE: sudo zypper install --allow-unsigned-rpm ...
 ```
 
 Both packages download the Python dependencies (about 200 MB) into a private virtualenv at
