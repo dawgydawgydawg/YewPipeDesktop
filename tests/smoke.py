@@ -7,6 +7,7 @@ import time
 
 os.environ.setdefault("QT_QPA_PLATFORM", os.environ.get("SMOKE_QPA", "offscreen"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from PySide6.QtCore import QPoint
 from PySide6.QtGui import QSurfaceFormat
 from PySide6.QtWidgets import QApplication
 
@@ -140,11 +141,39 @@ w.player.stop()
 assert "Nothing playing" in w.player.title.text()
 w.player.play(w.feed.model.items[0], w.feed.model.items)
 wait(lambda: w.player.stream is not None and w.player.engine.position() > 500, what="replay")
-w.player.set_fullscreen(True)
-snap("fullscreen")
+p = w.player
+p.set_fullscreen(True)
+wait(lambda: w.isFullScreen() and p.video.width() == w.width(), what="fullscreen")
 assert not w.nav.isVisible()
-w.player.set_fullscreen(False)
+top_left = p.video.mapTo(w, QPoint(0, 0))
+video_rect = (top_left.x(), top_left.y(), p.video.width(), p.video.height())
+if eng.name != "qt":
+    # nothing but the video on screen: it covers the whole window
+    assert video_rect == (0, 0, w.width(), w.height()), f"video {video_rect} vs window {w.size()}"
+    assert p.osd.isVisible(), "controls show briefly on entering fullscreen"
+    assert p.osd.geometry().bottom() == p.height() - 1 and p.osd.width() == p.width()
+    snap("fullscreen_controls")
+    p._osd_hide()                                   # as after OSD_HIDE_MS without moving the mouse
+    assert not p.osd.isVisible() and QApplication.overrideCursor() is not None, "controls and cursor hide"
+    snap("fullscreen")
+    p._last_cursor = QPoint(-1, -1)                 # the mouse moves
+    p._osd_poll()
+    assert p.osd.isVisible() and QApplication.overrideCursor() is None, "moving the mouse brings them back"
+    p._osd_hide()
+    p.seek(10000)
+    p._osd_poke()                                   # what a keyboard shortcut does after its action
+    assert p.osd.isVisible(), "keyboard use brings them back too"
+    print("fullscreen overlay OK: video", p.video.size().toTuple(), "controls", p.osd.geometry().getRect())
+else:
+    # Qt Multimedia's native video window cannot be drawn over: the controls stay below the video
+    assert video_rect[:3] == (0, 0, w.width()) and video_rect[3] + p.controls.height() <= w.height(), \
+        f"video {video_rect} vs window {w.size()}"
+    assert p.controls.isVisible() and not p.osd.isVisible()
+    snap("fullscreen")
+p.set_fullscreen(False)
 assert w.nav.isVisible()
+assert p.controls.parent() is not p.osd and p.controls.isVisible() and not p.osd.isVisible()
+assert QApplication.overrideCursor() is None, "cursor is back after leaving fullscreen"
 w.go_nav("history")
 wait(loaded(w.hist), what="history")
 snap("history")

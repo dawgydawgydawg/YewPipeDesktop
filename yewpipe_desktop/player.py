@@ -7,8 +7,8 @@ import subprocess
 from datetime import datetime
 
 from PySide6.QtCore import QPoint, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, QGuiApplication, QKeySequence, QPixmap, QShortcut
-from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QListWidget, QMenu, QMessageBox, QPushButton,
+from PySide6.QtGui import QCursor, QDesktopServices, QGuiApplication, QKeySequence, QPixmap, QShortcut
+from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QListWidget, QMenu, QMessageBox, QPushButton,
                                QSizeGrip, QSlider, QSplitter, QStackedWidget, QTextBrowser, QToolButton,
                                QVBoxLayout, QWidget)
 
@@ -89,6 +89,7 @@ def _vrank(f: Format):
 
 
 class PlayerPage(QWidget):
+    OSD_HIDE_MS = 2500
     openChannel = Signal(str)
     subscribeToggled = Signal(object)       # Stream
     addToPlaylist = Signal(object, QPoint)  # Item, global pos
@@ -223,6 +224,31 @@ class PlayerPage(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(split)
+        self._left_layout = ll
+
+        # ---- fullscreen overlay: in fullscreen the video fills the whole screen and the controls float
+        # over it, translucent, while the mouse moves; they and the cursor hide after OSD_HIDE_MS of stillness
+        self.osd = QFrame(self)
+        self.osd.setObjectName("osd")
+        self.osd.setStyleSheet(
+            "#osd { background: rgba(0, 0, 0, 150); }"
+            "#osd QLabel { color: #eee; background: transparent; }"
+            "#osd QToolButton { color: #eee; background: transparent; border: none; padding: 4px 6px; }"
+            "#osd QToolButton:hover, #osd QToolButton:checked { background: rgba(255, 255, 255, 40); border-radius: 4px; }")
+        ol = QVBoxLayout(self.osd)
+        ol.setContentsMargins(16, 8, 16, 10)
+        self.osd_title = QLabel()
+        f = self.osd_title.font()
+        f.setBold(True)
+        self.osd_title.setFont(f)
+        ol.addWidget(self.osd_title)
+        self.osd.hide()
+        self._osd_timer = QTimer(self, singleShot=True, interval=self.OSD_HIDE_MS)
+        self._osd_timer.timeout.connect(self._osd_hide)
+        self._mouse_poll = QTimer(self, interval=150)     # works whatever widget the video engine uses
+        self._mouse_poll.timeout.connect(self._osd_poll)
+        self._last_cursor = None
+        self._cursor_hidden = False
 
         # ---- wiring
         self.slider.sliderMoved.connect(lambda ms: self.engine.seek(ms))
@@ -248,6 +274,7 @@ class PlayerPage(QWidget):
             sc = QShortcut(QKeySequence(key), self)
             sc.setContext(ctx)
             sc.activated.connect(fn)
+            sc.activated.connect(self._osd_poke)
         self._attach_engine(make_engine(settings.get("engine"), settings.get("proxy")))
         self._update_nav()
         self._show_idle()
@@ -425,6 +452,7 @@ class PlayerPage(QWidget):
         if 0 <= self.qindex < len(self.queue):
             self.queue[self.qindex] = self.item
         self.title.setText(s.title)
+        self.osd_title.setText(s.title)
         self.channel_b.setText(s.uploader + (f"  ·  {fmt_count(s.followers, 'subscribers')}" if s.followers else ""))
         self._show_meta(s)
         self.desc.setHtml(linkify(s.description))
@@ -607,7 +635,78 @@ class PlayerPage(QWidget):
         self._fullscreen = on
         self.info.setVisible(not on)
         self.queue_panel.setVisible(not on)
+        # Qt Multimedia draws video in a native window that nothing can be drawn over, so with that
+        # engine the controls stay below the video
+        overlay = on and self.engine.name != "qt"
+        if overlay and not self._osd_active():
+            self._left_layout.removeWidget(self.controls)
+            self.osd.layout().addWidget(self.controls)
+            self.osd_title.setText(self.title.text())
+            self._last_cursor = None
+            self._mouse_poll.start()
+            self._osd_show()                # briefly on entering, so the controls can be found
+        elif not overlay and self._osd_active():
+            self._mouse_poll.stop()
+            self._osd_timer.stop()
+            self.osd.hide()
+            self._show_cursor()
+            self.osd.layout().removeWidget(self.controls)
+            self._left_layout.insertWidget(1, self.controls)
+            self.controls.show()
+        self.full_b.setToolTip("Leave fullscreen (F or Esc)" if on else "Fullscreen (F)")
         self.fullscreenChanged.emit(on)
+
+    # ---- fullscreen overlay
+    def _osd_active(self) -> bool:
+        return self.controls.parent() is self.osd
+
+    def _place_osd(self):
+        h = self.osd.sizeHint().height()
+        self.osd.setGeometry(0, self.height() - h, self.width(), h)
+        self.osd.raise_()
+
+    def _osd_show(self):
+        if not self._osd_active():
+            return
+        self.osd_title.setText(self.title.text())
+        self._place_osd()
+        self.osd.show()
+        self._show_cursor()
+        self._osd_timer.start()
+
+    def _osd_hide(self):
+        if not self._osd_active():
+            return
+        over = self.osd.rect().contains(self.osd.mapFromGlobal(QCursor.pos()))
+        if over or QApplication.activePopupWidget() is not None or self.slider.isSliderDown():
+            self._osd_timer.start()         # in use: keep it up
+            return
+        self.osd.hide()
+        if not self._cursor_hidden:
+            QApplication.setOverrideCursor(QCursor(Qt.CursorShape.BlankCursor))
+            self._cursor_hidden = True
+
+    def _show_cursor(self):
+        if self._cursor_hidden:
+            QApplication.restoreOverrideCursor()
+            self._cursor_hidden = False
+
+    def _osd_poll(self):
+        pos = QCursor.pos()
+        if pos != self._last_cursor:
+            moved = self._last_cursor is not None
+            self._last_cursor = pos
+            if moved:
+                self._osd_show()
+
+    def _osd_poke(self):
+        if self._osd_active():
+            self._osd_show()
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if self._osd_active():
+            self._place_osd()
 
     def toggle_popup(self):
         if not self.engine.supports_popup:
